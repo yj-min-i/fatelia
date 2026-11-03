@@ -1,0 +1,7 @@
+{
+  "_note": "실제 판매 가격·횟수·환불 정책은 아직 결정되지 않았습니다. 아래 값은 결제 흐름 테스트를 위한 예시값이며, priceIsPlaceholder=true인 상품은 화면에 '예시 가격' 배지가 표시됩니다. 출시 전 반드시 실제 정책으로 교체하세요.",
+  "products": [
+    { "id": "ai_credit_10", "name": "운명의 대화 이용권 10회", "description": "AI 상담 메시지 10회 (예시 상품)", "amount": 1000, "credits": 10, "priceIsPlaceholder": true },
+    { "id": "ai_credit_30", "name": "운명의 대화 이용권 30회", "description": "AI 상담 메시지 30회 (예시 상품)", "amount": 2500, "credits": 30, "priceIsPlaceholder": true }
+  ]
+}

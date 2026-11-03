@@ -1,0 +1,65 @@
+# 사용법
+#   1) 서버 1대 + SQLite (가장 간단)
+#        cp .env.example .env   (값 입력)
+#        docker compose up --build            → http://localhost:8787
+#   2) PostgreSQL + Redis + 앱 서버 2대 (다중 서버 구성 예시)
+#        docker compose --profile scale up --build fatelia-a fatelia-b
+#        → http://localhost:8788 (fatelia-a), http://localhost:8789 (fatelia-b) 두 서버가 같은 PostgreSQL·Redis를 공유
+#        실제 운영에서는 앞단 로드밸런서(Caddy·Nginx 등)로 두 서버를 묶고 WebSocket(/ws) 업그레이드를 허용하세요.
+# HTTPS는 앞단 리버스 프록시에서 처리하세요. 아래 비밀번호는 예시이므로 반드시 바꾸세요.
+# ※ 이 파일 자체는 이 저장소의 검증 환경에서 docker로 실행해 보지 못했습니다(도커 미설치). 구성 예시로 참고하세요.
+services:
+  fatelia:
+    build: .
+    ports: ["8787:8787"]
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_PATH: /data/fatelia.db
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8787}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8787,http://localhost:8788}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    volumes: ["fatelia-data:/data"]
+    restart: unless-stopped
+
+  fatelia-a: &scaled
+    profiles: ["scale"]
+    build: .
+    ports: ["8788:8787"]
+    env_file: .env
+    environment: &scaled-env
+      NODE_ENV: production
+      NODE_ID: node-a
+      DATABASE_URL: postgres://fatelia:change-me@postgres:5432/fatelia
+      REDIS_URL: redis://redis:6379
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8788}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8788,http://localhost:8789}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    depends_on: [postgres, redis]
+    restart: unless-stopped
+
+  fatelia-b:
+    <<: *scaled
+    ports: ["8789:8787"]
+    environment:
+      <<: *scaled-env
+      NODE_ID: node-b
+
+  postgres:
+    profiles: ["scale"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fatelia
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: fatelia
+    volumes: ["pg-data:/var/lib/postgresql/data"]
+    restart: unless-stopped
+
+  redis:
+    profiles: ["scale"]
+    image: redis:7-alpine
+    restart: unless-stopped
+
+volumes:
+  fatelia-data:
+  pg-data:
