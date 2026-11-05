@@ -17,6 +17,7 @@ import { createBroker, Broker } from './broker';
 import { createEvents } from './events';
 import { mailMode } from './mail';
 import { csrfGuard, securityHeaders } from './security';
+import { feedbackRouter } from './feedback';
 
 export async function createServer(opts: { db?: Db; broker?: Broker; serveStatic?: boolean } = {}) {
   const db = opts.db ?? (await openDb());
@@ -32,6 +33,7 @@ export async function createServer(opts: { db?: Db; broker?: Broker; serveStatic
   app.use('/api', csrfGuard);
 
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
+  app.use('/api/feedback', feedbackRouter());
   /** 어떤 기능이 실제로 작동하고 어떤 기능이 설정이 필요한지 솔직하게 알려주는 엔드포인트 */
   app.get('/api/status', (_req, res) => {
     const pay = paymentStatus();

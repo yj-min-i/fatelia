@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation, Link, Navigate } from 'react-router-dom';
 import { Header, Footer, BottomNav, SkyBackground } from './components/Layout';
+import { FeedbackButton } from './components/FeedbackButton';
 import { useAuth } from './lib/auth';
 import Home from './pages/Home';
 
@@ -89,6 +90,7 @@ export default function App() {
       </main>
       {!immersive && loc.pathname !== '/consultation' && <Footer />}
       {!immersive && <BottomNav />}
+      <FeedbackButton immersive={immersive} />
     </>
   );
 }
