@@ -68,11 +68,11 @@ export function securityHeaders(_req: Request, res: Response, next: NextFunction
   if (config.isProd) {
     res.setHeader('Content-Security-Policy', [
       "default-src 'self'",
-      "script-src 'self' https://js.tosspayments.com",
+      "script-src 'self' 'wasm-unsafe-eval' https://js.tosspayments.com",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
-      "connect-src 'self' wss: ws: https://*.tosspayments.com",
+      "connect-src 'self' data: blob: wss: ws: https://*.tosspayments.com",
       "frame-src https://*.tosspayments.com",
       "worker-src 'self' blob:",
     ].join('; '));
