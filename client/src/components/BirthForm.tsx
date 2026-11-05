@@ -31,7 +31,7 @@ export function BirthForm({ initial, onSubmit, busy }: { initial: BirthInput | n
   const [timeZone, setTimeZone] = useState(initial?.timeZone ?? 'Asia/Seoul');
   const [ziweiMethod, setZiwei] = useState<BirthInput['ziweiMethod']>(initial?.ziweiMethod ?? 'none');
   const [boundary, setBoundary] = useState<'midnight' | 'zi23'>(initial?.sajuDayBoundary ?? 'midnight');
-  const [lmt, setLmt] = useState(initial?.trueSolarTime ?? false);
+  const [lmt, setLmt] = useState(initial?.trueSolarTime ?? true);
   const [houses, setHouses] = useState<'placidus' | 'equal' | 'whole'>(initial?.houseSystem ?? 'placidus');
   const [saveDevice, setSaveDevice] = useState(false);
   const [saveAccount, setSaveAccount] = useState(false);

@@ -101,12 +101,13 @@ const LABEL: Record<Pillar['key'], string> = { year: '년주', month: '월주', 
 function buildPillar(key: Pillar['key'], gz: string, dayStem: string, nayin?: string): Pillar {
   const stem = gz[0], branch = gz[1];
   const bi = BRANCHES.indexOf(branch);
+  const main = HIDDEN_STEMS[bi][HIDDEN_STEMS[bi].length - 1]; // 본기
   return {
     key, label: LABEL[key], stem, branch, ko: ganzhiKo(gz),
     stemElement: stemElement(stem), branchElement: branchElement(branch),
     stemYang: stemYang(stem), branchYang: branchYang(branch),
     stemTenGod: key === 'day' ? '일간' : tenGod(dayStem, stemElement(stem), stemYang(stem)),
-    branchTenGod: tenGod(dayStem, branchElement(branch), branchYang(branch)),
+    branchTenGod: tenGod(dayStem, stemElement(main), stemYang(main)),
     hiddenStems: HIDDEN_STEMS[bi].map((hs) => ({ stem: hs, ko: stemKo(hs), element: stemElement(hs), tenGod: tenGod(dayStem, stemElement(hs), stemYang(hs)) })),
     nayin,
   };
@@ -153,6 +154,10 @@ export function computeSaju(b: ResolvedBirth, now = new Date()): SajuResult {
   basis.push(sect === 1
     ? '23시 이후 출생은 다음 날 일주로 계산했습니다(자시 시작 기준).'
     : '23시~24시 출생도 같은 날 일주로 계산했습니다(자정 기준, 야자시 구분).');
+    if (b.hour !== null) {
+    const r = ((local.h * 60 + local.mi - 60) % 120 + 120) % 120;
+    if (Math.min(r, 120 - r) <= 40) basis.push('출생 시각이 시진 경계(홀수 시 정각)에 가까워, 경도 보정·야자시 설정에 따라 다른 앱과 시주가 다를 수 있습니다.');
+  }
 
   const dayStem = dayGz[0];
   const pillars: Pillar[] = [
@@ -181,14 +186,18 @@ export function computeSaju(b: ResolvedBirth, now = new Date()): SajuResult {
   else if (b.input.ziweiMethod === 'none') luckUnavailableReason = '전통 대운은 순행/역행 방향을 남성식·여성식 구분으로 정합니다. “계산 방식”에서 남성식 또는 여성식을 선택하면 대운을 함께 보여드립니다(성별 정체성을 묻는 항목이 아닙니다).';
   else {
     const yun = ecCst.getYun(b.input.ziweiMethod === 'male' ? 1 : 0);
-    const cycles = yun.getDaYun().filter((d: any) => d.getGanZhi()).slice(0, 8).map((d: any) => ({
-      startAge: d.getStartAge(), startYear: d.getStartYear(), ganzhi: d.getGanZhi(), ko: ganzhiKo(d.getGanZhi()), element: stemElement(d.getGanZhi()[0]),
+    const cycles = yun.getDaYun().filter((d: any) => d.getGanZhi()).slice(0, 8).map((d: any, i: number) => ({
+      startAge: yun.getStartYear() + 1 + i * 10,
+      startYear: d.getStartYear(),
+      ganzhi: d.getGanZhi(),
+      ko: ganzhiKo(d.getGanZhi()),
+      element: stemElement(d.getGanZhi()[0]),
     }));
     luck = {
       direction: yun.isForward() ? '순행' : '역행',
       startAgeText: `출생 후 약 ${yun.getStartYear()}년 ${yun.getStartMonth()}개월 ${yun.getStartDay()}일`,
       cycles,
-      basis: '대운 시작 시점은 출생 순간부터 다음(순행) 또는 이전(역행) 절입까지의 시간을 “3일=1년” 규칙으로 환산하는 lunar-javascript 기본 방식(나이는 한국식 세는나이가 아닌 라이브러리 표기)입니다.',
+      basis: '대운 시작 시점은 출생 순간부터 다음(순행) 또는 이전(역행) 절입까지의 시간을 “3일=1년” 규칙으로 환산해 구합니다. 나이는 한국식 세는나이로 표기합니다(경과 N년이면 N+1세부터).',
     };
   }
 
