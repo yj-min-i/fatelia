@@ -45,7 +45,7 @@ export function BirthForm({ initial, onSubmit, busy }: { initial: BirthInput | n
     setDate(nd); setTime(nt);
     const input: BirthInput = {
       date: nd, time: nt, timeUnknown, regionId,
-      lat: lat.trim() === '' ? null : Number(lat), lon: lon.trim() === '' ? null : Number(lon),
+      lat: regionId !== 'custom' || lat.trim() === '' ? null : Number(lat), lon: regionId !== 'custom' || lon.trim() === '' ? null : Number(lon),
       timeZone: regionId === 'custom' ? timeZone : 'Asia/Seoul',
       ziweiMethod, sajuDayBoundary: boundary, trueSolarTime: lmt, houseSystem: houses,
     };
@@ -100,35 +100,34 @@ export function BirthForm({ initial, onSubmit, busy }: { initial: BirthInput | n
             <option value="custom">해외·직접 입력 (위도/경도/시간대)</option>
           </select>
           {err('region')}
-          {regionId && regionId !== 'custom' && <span className="hint">위치를 따로 입력하지 않으면 {KOREA_REGIONS.find((r) => r.id === regionId)?.note} 대표 좌표를 사용하며, 결과에 그 사실을 표시합니다.</span>}
+          <span className="hint">시·도만 고르면 충분해요. 같은 시·도 안에서는 계산 차이가 보통 10분 이내라 결과가 거의 바뀌지 않아요. 해외에서 태어났다면 맨 아래 “해외·직접 입력”을 고르세요.</span>
         </div>
         <div className="field">
-          <span className="label">자미두수·대운 계산 방식</span>
+          <span className="label">운의 흐름 계산 방식</span>
           <div className="radio-group" role="radiogroup" aria-label="자미두수 계산 방식">
             {[['none', '선택하지 않음'], ['male', '남성식 명반'], ['female', '여성식 명반']].map(([v, l]) => (
               <label key={v} className="radio-chip"><input type="radio" name="zw" value={v} checked={ziweiMethod === v} onChange={() => setZiwei(v as any)} /><span>{l}</span></label>
             ))}
           </div>
-          <span className="hint">성별 정체성을 묻는 항목이 아닙니다. 자미두수 명반과 사주 대운은 전통적으로 이 구분에 따라 계산 방향이 달라지므로, 원하는 계산 규칙을 고르는 옵션입니다. “선택하지 않음”이면 해당 계산을 생략합니다.</span>
+          <span className="hint">전통 계산 규칙을 고르는 항목이에요(성별 정체성을 묻는 것이 아니에요). 고르지 않으면 대운·자미두수 명반은 빼고 보여 드려요.</span>
         </div>
       </div>
 
-      <details open={regionId === 'custom' || !!errors.coords}>
-        <summary>자세한 위치 (선택)</summary>
-        <div className="grid grid-3" style={{ marginTop: 12 }}>
-          <div className="field"><label htmlFor="lat">위도</label><input id="lat" className="input" inputMode="decimal" placeholder="예: 37.5665" value={lat} onChange={(e) => setLat(e.target.value)} aria-invalid={!!errors.coords} /></div>
-          <div className="field"><label htmlFor="lon">경도</label><input id="lon" className="input" inputMode="decimal" placeholder="예: 126.9780" value={lon} onChange={(e) => setLon(e.target.value)} aria-invalid={!!errors.coords} /></div>
-          {regionId === 'custom' && (
+      {regionId === 'custom' && (
+        <div className="stack">
+          <div className="grid grid-3">
+            <div className="field"><label htmlFor="lat">위도</label><input id="lat" className="input" inputMode="decimal" placeholder="예: 37.5665" value={lat} onChange={(e) => setLat(e.target.value)} aria-invalid={!!errors.coords} /></div>
+            <div className="field"><label htmlFor="lon">경도</label><input id="lon" className="input" inputMode="decimal" placeholder="예: 126.9780" value={lon} onChange={(e) => setLon(e.target.value)} aria-invalid={!!errors.coords} /></div>
             <div className="field"><label htmlFor="tz">시간대</label>
               <select id="tz" className="input" value={timeZone} onChange={(e) => setTimeZone(e.target.value)} aria-invalid={!!errors.timeZone}>
                 {OVERSEAS_TIMEZONES.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
-          )}
+          </div>
+          {err('coords')}{err('timeZone')}
+          <p className="hint" style={{ margin: 0 }}>해외에서 태어났다면 출생 도시의 위도·경도와 시간대를 넣어 주세요. 지도 앱에서 위치를 길게 누르면 좌표가 보여요.</p>
         </div>
-        {err('coords')}{err('timeZone')}
-        <p className="hint" style={{ marginTop: 6 }}>주소는 필요하지 않습니다. 지도 앱에서 위치를 길게 눌러 좌표를 확인할 수 있어요. 상승궁·경도 보정에만 쓰입니다.</p>
-      </details>
+      )}
 
       <details>
         <summary>고급 계산 옵션</summary>

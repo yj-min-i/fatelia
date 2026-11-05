@@ -74,6 +74,7 @@ export function SajuChart({ s, onInfo }: { s: SajuResult; onInfo: (i: Info) => v
   const max = Math.max(...ELEMENTS.map((e) => s.elementCounts[e]), 1);
   return (
     <div className="stack">
+      <p className="hint" style={{ margin: 0 }}>글자를 누르면 쉬운 설명이 나와요. 글자 위아래의 이름표(편관·식신 등)는 태어난 날의 글자 “나”와 어떤 관계인지를 뜻해요.</p>
       <Zoomable name="saju">
         <div className="pillars" role="table" aria-label="사주 네 기둥">
           {order.map((k) => {

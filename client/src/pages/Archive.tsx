@@ -12,8 +12,9 @@ import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
 import { GLOSSARY } from '../charts/glossary';
 import { ambient } from '../lib/sound';
+import { ResultSummary } from '../components/ResultSummary';
 
-type Tab = 'saju' | 'ziwei' | 'astro' | 'basis' | 'glossary';
+type Tab = 'saju' | 'ziwei' | 'astro';
 
 export function useChart(birth: BirthInput | null) {
   return useMemo(() => {
@@ -54,7 +55,7 @@ export default function Archive() {
   const b = chart?.birth;
   return (
     <div className="page">
-      <PageHead en="Fate Archive" title="운명의 기록관" desc="태어난 순간에 담긴 세 가지 전통의 이야기를 펼쳐보세요. 계산된 사실과 전통적 해석, 스스로에게 던질 질문을 구분해 보여드립니다." />
+      <PageHead en="Fate Archive" title="운명의 기록관" desc="생년월일을 넣으면 사주·자미두수·점성술로 나를 한눈에 정리해 드려요. 어려운 표는 궁금할 때만 펼쳐 보세요." />
 
       {accountProfile && !birth && (
         <div style={{ marginBottom: 16 }}>
@@ -69,7 +70,6 @@ export default function Archive() {
           <div>
             <span className="eyebrow" style={{ fontSize: '.7rem' }}>Your Moment</span>
             <div style={{ fontSize: '1.15rem' }}>{b!.input.date} {b!.hour === null ? '· 시간 모름' : `· ${b!.input.time}`} · {b!.locationLabel}</div>
-            <div className="hint">자미두수·대운: {b!.input.ziweiMethod === 'none' ? '선택 안 함' : b!.input.ziweiMethod === 'male' ? '남성식' : '여성식'} · 23시 경계: {b!.input.sajuDayBoundary === 'zi23' ? '23시 기준' : '자정 기준'} · 경도 보정: {b!.input.trueSolarTime ? '적용' : '미적용'} · 하우스: {chart.astro.houses?.label ?? '시간 모름'}</div>
           </div>
           <span className="spacer" />
           <button className="btn small" onClick={() => setEditing(true)}>정보 수정</button>
@@ -80,8 +80,14 @@ export default function Archive() {
       {chart && !editing && (
         <div id="chart-area" style={{ marginTop: 34, scrollMarginTop: 90 }} className="fade-in">
           {b!.warnings.length > 0 && <div style={{ marginBottom: 16 }} className="stack">{b!.warnings.map((w, i) => <Notice key={i} kind="warn" icon="⚠">{w}</Notice>)}</div>}
+          <ResultSummary chart={chart} />
+
+          <div className="section-title" style={{ marginTop: 48 }}>
+            <h2 style={{ fontSize: '1.3rem' }}>계산 결과 자세히 보기</h2>
+            <p className="muted">글자나 칸을 누르면 쉬운 설명이 열려요.</p>
+          </div>
           <div className="tabs" role="tablist" aria-label="차트 종류">
-            {([['saju', '사주명리'], ['ziwei', '자미두수'], ['astro', '서양 점성술'], ['basis', '계산 근거'], ['glossary', '용어집']] as [Tab, string][]).map(([k, l]) => (
+            {([['saju', '사주명리'], ['ziwei', '자미두수'], ['astro', '서양 점성술']] as [Tab, string][]).map(([k, l]) => (
               <button key={k} role="tab" className="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>
             ))}
           </div>
@@ -89,22 +95,25 @@ export default function Archive() {
             {tab === 'saju' && <SajuChart s={chart.saju} onInfo={setInfo} />}
             {tab === 'ziwei' && <ZiweiChart z={chart.ziwei} onInfo={setInfo} />}
             {tab === 'astro' && <AstroWheel a={chart.astro} onInfo={setInfo} />}
-            {tab === 'basis' && (
-              <div className="panel solid prose">
-                <h3>계산 근거와 한계 <span className="badge fact">계산 조건</span></h3>
-                <p className="muted">출생 순간: UTC {b!.utc.toISOString().replace('T', ' ').slice(0, 16)} · 사주 일·시주 기준 시각: {chart.saju.localTimeUsed}</p>
-                <h4>사주명리</h4><ul>{chart.saju.basis.map((x, i) => <li key={i}>{x}</li>)}<li>시간대 변환은 IANA 시간대 데이터베이스를 사용합니다(한국의 1954~1961 UTC+8:30, 1948~1960·1987~1988 서머타임 반영). 1970년 이전 기록은 자료마다 차이가 있을 수 있습니다.</li></ul>
-                <h4>자미두수</h4>{chart.ziwei.available ? <ul>{chart.ziwei.basis.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p>{chart.ziwei.reason}</p>}
-                <h4>서양 점성술</h4><ul>{chart.astro.basis.map((x, i) => <li key={i}>{x}</li>)}</ul>
-                <Notice kind="warn" icon="✧">세 전통은 서로 다른 문화권의 상징 체계입니다. 함께 본다고 예측 정확도가 높아지지 않으며, 계산 결과는 “사실”이지만 그 해석은 “문화적 콘텐츠”입니다.</Notice>
-              </div>
-            )}
-            {tab === 'glossary' && (
-              <div className="panel solid"><dl>{Object.entries(GLOSSARY).map(([k, v]) => <div key={k} style={{ marginBottom: 10 }}><dt style={{ color: 'var(--pink-2)', fontWeight: 600 }}>{k}</dt><dd style={{ margin: 0 }} className="muted">{v}</dd></div>)}</dl></div>
-            )}
           </div>
 
-          <div className="section-title" style={{ marginTop: 60 }}>
+          <div className="stack" style={{ marginTop: 20 }}>
+            <details className="panel solid">
+              <summary>ⓘ 어려운 용어 풀이</summary>
+              <dl style={{ marginTop: 12 }}>{Object.entries(GLOSSARY).map(([k, v]) => <div key={k} style={{ marginBottom: 10 }}><dt style={{ color: 'var(--pink-2)', fontWeight: 600 }}>{k}</dt><dd style={{ margin: 0 }} className="muted">{v}</dd></div>)}</dl>
+            </details>
+            <details className="panel solid prose">
+              <summary>ⓘ 계산 방법이 궁금하다면</summary>
+              <p className="muted">적용한 방식 — 운의 흐름: {b!.input.ziweiMethod === 'none' ? '선택 안 함' : b!.input.ziweiMethod === 'male' ? '남성식' : '여성식'} · 23시 경계: {b!.input.sajuDayBoundary === 'zi23' ? '23시 기준' : '자정 기준'} · 경도 보정: {b!.input.trueSolarTime ? '적용' : '미적용'} · 하우스: {chart.astro.houses?.label ?? '시간 모름'}</p>
+              <p className="muted">출생 순간: UTC {b!.utc.toISOString().replace('T', ' ').slice(0, 16)} · 사주 일·시주 기준 시각: {chart.saju.localTimeUsed}</p>
+              <h4>사주명리</h4><ul>{chart.saju.basis.map((x, i) => <li key={i}>{x}</li>)}<li>시간대 변환은 IANA 시간대 데이터베이스를 사용합니다(한국의 1954~1961 UTC+8:30, 1948~1960·1987~1988 서머타임 반영). 1970년 이전 기록은 자료마다 차이가 있을 수 있습니다.</li></ul>
+              <h4>자미두수</h4>{chart.ziwei.available ? <ul>{chart.ziwei.basis.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p>{chart.ziwei.reason}</p>}
+              <h4>서양 점성술</h4><ul>{chart.astro.basis.map((x, i) => <li key={i}>{x}</li>)}</ul>
+              <Notice kind="warn" icon="✧">세 전통은 서로 다른 문화권의 상징 체계입니다. 함께 본다고 예측 정확도가 높아지지 않으며, 계산 결과는 “사실”이지만 그 해석은 “문화적 콘텐츠”입니다.</Notice>
+            </details>
+          </div>
+
+          <div id="chapters" className="section-title" style={{ marginTop: 60, scrollMarginTop: 90 }}>
             <span className="eyebrow">✧ Six Chapters ✧</span>
             <h2>여섯 분야 인생 리포트</h2>
             <p className="muted">관심 있는 분야를 골라 세 전통의 해석을 비교해 보세요.</p>

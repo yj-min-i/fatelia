@@ -81,6 +81,27 @@ export default function Home() {
         <div className="scroll-cue" aria-hidden="true">SCROLL ✧</div>
       </section>
 
+      <section className="section" style={{ paddingBottom: 0 }} aria-labelledby="start-title">
+        <div className="section-title">
+          <span className="eyebrow">✧ First Visit ✧</span>
+          <h2 id="start-title">처음이라면 이렇게 시작해 보세요</h2>
+        </div>
+        <div className="philosophy">
+          {[
+            { n: '1', t: '생년월일 넣기', d: '“나의 이야기 펼치기”를 누르고 생년월일·태어난 시간·태어난 시·도를 넣어요. 시간을 몰라도 괜찮아요.' },
+            { n: '2', t: '한눈에 보는 나', d: '결과 맨 위 요약 카드에서 나를 한 문장으로 확인해요. 어려운 표는 궁금할 때만 펼쳐 보면 돼요.' },
+            { n: '3', t: '궁금한 분야 고르기', d: '진로·연애·재물 등 여섯 분야 중 하나를 골라 읽어요. 오늘의 운세는 “별빛의 안내”에 있어요.' },
+          ].map((p) => (
+            <div key={p.n} className="panel phil-card">
+              <div className="num">{p.n}</div>
+              <h3 style={{ marginTop: 14 }}>{p.t}</h3>
+              <p className="muted" style={{ margin: 0 }}>{p.d}</p>
+            </div>
+          ))}
+        </div>
+        <div style={{ textAlign: 'center', marginTop: 20 }}><Link className="btn primary" to="/archive">지금 시작하기</Link></div>
+      </section>
+
       <section className="section" aria-labelledby="portal-title">
         <div className="section-title">
           <span className="eyebrow">✧ Four Gates of Fatelia ✧</span>
